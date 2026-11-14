@@ -1,0 +1,72 @@
+{
+  "name": "project-ledger",
+  "productName": "今天我们要做什么？",
+  "version": "1.5.0",
+  "description": "今天我们要做什么？· 档案 + 线索板工作台",
+  "main": "main.js",
+  "author": "Project Ledger",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.local.projectledger",
+    "productName": "今天我们要做什么？",
+    "copyright": "今天我们要做什么？· Local Archive",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ],
+    "compression": "normal",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "今天我们要做什么-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "今天我们要做什么？",
+      "uninstallDisplayName": "今天我们要做什么？ ${version}",
+      "deleteAppDataOnUninstall": false,
+      "language": "2052",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "今天我们要做什么-安装包-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "今天我们要做什么-便携版-${version}.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}
