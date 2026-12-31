@@ -2112,13 +2112,22 @@
     background-size:4px 4px;
   }
   .board-name{display:flex;flex-direction:column;min-width:0}
-  .board-name strong{font-size:12.5px;font-weight:600;letter-spacing:.1em;line-height:1.1}
+  .board-name strong{
+    font-size:12.5px;font-weight:600;letter-spacing:.1em;line-height:1.1;
+    max-width:min(30vw,200px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
   .board-name small{
     font-family:var(--font-cond);font-size:8px;letter-spacing:.28em;
     color:var(--ink-3);margin-top:3px;line-height:1;
   }
   .board-name small i{font-style:normal;color:var(--accent)}
   .board-tools{display:flex;align-items:center;gap:5px;min-width:0}
+  .board-pan-tip{
+    display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:3px 8px 3px 7px;
+    border:1px dashed var(--line-2);background:var(--paper);
+    font-size:10px;letter-spacing:.04em;color:var(--ink-3);white-space:nowrap;
+  }
+  .board-pan-tip .ico{width:11px;height:11px;flex:0 0 auto;color:var(--accent)}
   .board-bar .btn{
     min-height:30px;padding:0 9px;font-size:11.5px;gap:6px;
     border:1px solid var(--line);color:var(--ink-2);
@@ -2158,7 +2167,10 @@
     position:relative;flex:1 1 auto;min-width:0;overflow:auto;
     background:var(--paper-2);
     overscroll-behavior:contain;
+    cursor:grab;
   }
+  .board-view.is-panning{cursor:grabbing}
+  .board-view.is-panning *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
   .board-view::-webkit-scrollbar{width:11px;height:11px}
   .board-view::-webkit-scrollbar-track{background:transparent}
   .board-view::-webkit-scrollbar-thumb{background:var(--line-3);border:3px solid var(--paper-2)}
@@ -2324,15 +2336,25 @@
   .bempty p{font-size:12px;line-height:1.75;color:var(--ink-3)}
   .bempty-btns{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
   .bempty-btns .btn{min-height:34px;font-size:12px}
+  .bempty p.bempty-tip{
+    margin-top:15px;padding-top:10px;border-top:1px dotted var(--line);
+    font-size:11px;line-height:1.7;color:var(--ink-3);
+  }
+  .bempty p.bempty-tip b{
+    display:inline-block;min-width:15px;padding:0 3px;margin:0 1px;
+    border:1px solid var(--line-3);background:var(--paper);
+    font-family:var(--font-mono);font-size:10px;font-weight:400;line-height:1.5;
+    text-align:center;color:var(--ink-2);
+  }
   .bempty-meta{
     display:flex;justify-content:space-between;gap:10px;
-    margin-top:16px;padding-top:10px;border-top:1px dotted var(--line);
+    margin-top:10px;padding-top:0;border-top:0;
     font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3);
   }
 
   /* ── selection dock ──────────────────────── */
   .board-dock{
-    position:absolute;left:50%;bottom:16px;z-index:40;
+    position:absolute;left:50%;bottom:16px;z-index:44;
     display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
     max-width:calc(100% - 24px);padding:7px 8px;
     background:var(--card);border:1px solid var(--ink);
@@ -2365,6 +2387,89 @@
   .dk-btn--danger:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .dk-btn[hidden]{display:none!important}
 
+  /* ── floating tool dock ──────────────────────
+     one square button holds every "make" tool;
+     grab it to move it anywhere, press it and it
+     springs back, tap it and the labelled panel
+     unfolds. Everything is text-first on purpose. */
+  .bfab{position:absolute;z-index:42;width:56px;height:56px;touch-action:none}
+  .bfab-btn{
+    position:relative;width:100%;height:100%;margin:0;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:0;
+    box-shadow:4px 4px 0 var(--accent-wash);
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .22s var(--ease),background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease);
+  }
+  .bfab-btn:hover{box-shadow:5px 5px 0 var(--accent-wash)}
+  .bfab-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .bfab-btn:active{transform:scale(.86);box-shadow:1px 1px 0 var(--accent-wash);transition-duration:.08s}
+  .bfab-btn.is-pop{animation:bFabPop .54s cubic-bezier(.3,1.15,.4,1)}
+  @keyframes bFabPop{0%{transform:scale(.84)}42%{transform:scale(1.1)}68%{transform:scale(.96)}84%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .bfab-plus{width:16px;height:16px;transition:transform .44s cubic-bezier(.34,1.56,.64,1)}
+  .bfab.is-open .bfab-plus{transform:rotate(135deg)}
+  .bfab-cap{font-size:8.5px;letter-spacing:.14em;line-height:1;opacity:.88;font-style:normal}
+  .bfab-grip{
+    position:absolute;top:5px;left:5px;width:7px;height:7px;opacity:.5;
+    background-image:radial-gradient(currentColor .9px,transparent 1.1px);background-size:3px 3px;
+  }
+  .bfab.is-open .bfab-btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:4px 4px 0 rgba(var(--ink-rgb),.18)}
+  .bfab.is-open .bfab-grip{opacity:.7}
+  .bfab.is-mode:not(.is-open) .bfab-btn{background:var(--card);color:var(--accent);border-color:var(--accent);box-shadow:4px 4px 0 var(--accent-wash)}
+  .bfab.is-drag .bfab-btn{cursor:grabbing;transform:scale(1.06) rotate(-2deg);box-shadow:7px 9px 0 var(--accent-wash);transition-duration:.14s}
+  .bfab.is-drag .bfab-plus{transform:rotate(20deg)}
+
+  .bfab-panel{
+    position:absolute;right:0;bottom:calc(100% + 12px);z-index:70;
+    width:248px;max-width:calc(100vw - 28px);
+    background:var(--card);border:1px solid var(--ink);
+    box-shadow:5px 5px 0 var(--accent-wash);
+    transform-origin:100% 100%;
+    opacity:0;visibility:hidden;transform:translateY(10px) scale(.92);
+    transition:opacity .14s var(--ease),transform .2s var(--ease),visibility 0s linear .2s;
+  }
+  .bfab.is-open .bfab-panel{
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity .16s var(--ease),transform .38s cubic-bezier(.34,1.56,.64,1),visibility 0s;
+  }
+  .bfab.is-below .bfab-panel{top:calc(100% + 12px);bottom:auto;transform-origin:100% 0}
+  .bfab.is-below:not(.is-open) .bfab-panel{transform:translateY(-10px) scale(.92)}
+  .bfab.is-right .bfab-panel{left:0;right:auto;transform-origin:0 100%}
+  .bfab.is-right.is-below .bfab-panel{transform-origin:0 0}
+  .bfab-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;border-bottom:1px dotted var(--line-2);
+    background:color-mix(in srgb,var(--paper) 86%,var(--ink));
+  }
+  .bfab-k{font-family:var(--font-cond);font-size:9px;letter-spacing:.2em;color:var(--ink-2);white-space:nowrap}
+  .bfab-k i{font-style:normal;color:var(--accent)}
+  .bfab-grabhint{font-size:9.5px;color:var(--ink-3);white-space:nowrap;letter-spacing:.02em}
+  .bfab-list{display:flex;flex-direction:column;padding:5px}
+  .bfab-item{
+    display:flex;align-items:center;gap:9px;width:100%;min-height:46px;
+    padding:5px 8px;margin:0;border:0;border-radius:0;background:none;
+    color:var(--ink);text-align:left;cursor:pointer;
+    transition:background .14s var(--ease),color .14s var(--ease);
+  }
+  .bfab-ic{
+    flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;
+    border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink-2);
+    transition:background .14s var(--ease),color .14s var(--ease),border-color .14s var(--ease);
+  }
+  .bfab-ic .ico{width:14px;height:14px}
+  .bfab-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+  .bfab-tx b{font-size:12px;font-weight:600;letter-spacing:.04em;line-height:1.1;white-space:nowrap}
+  .bfab-tx small{font-size:9.5px;line-height:1.3;color:var(--ink-3);letter-spacing:.02em}
+  .bfab-kbd{flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;color:var(--ink-4);letter-spacing:.06em}
+  .bfab-item:hover,.bfab-item:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+  .bfab-item:hover .bfab-ic,.bfab-item:focus-visible .bfab-ic{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+  .bfab-item:hover .bfab-tx small,.bfab-item:focus-visible .bfab-tx small{color:color-mix(in srgb,var(--paper) 68%,transparent)}
+  .bfab-item:hover .bfab-kbd,.bfab-item:focus-visible .bfab-kbd{color:color-mix(in srgb,var(--paper) 60%,transparent)}
+  .bfab-item.is-on,.bfab-item.is-on:hover,.bfab-item.is-on:focus-visible{background:var(--accent);color:var(--on-accent)}
+  .bfab-item.is-on .bfab-ic,.bfab-item.is-on:hover .bfab-ic,.bfab-item.is-on:focus-visible .bfab-ic{background:var(--on-accent);border-color:var(--on-accent);color:var(--accent)}
+  .bfab-item.is-on .bfab-tx small,.bfab-item.is-on .bfab-kbd,
+  .bfab-item.is-on:hover .bfab-tx small,.bfab-item.is-on:hover .bfab-kbd{color:color-mix(in srgb,var(--on-accent) 80%,transparent)}
+
   /* ── status ──────────────────────────────── */
   .board-status{
     flex:0 0 auto;display:flex;align-items:center;gap:14px;
@@ -2376,6 +2481,94 @@
   .bs-hint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bs-hint b{color:var(--ink);font-weight:400}
   .bs-right{margin-left:auto;display:flex;gap:14px;flex:0 0 auto;white-space:nowrap}
+
+  /* ── sheets: one board per tab ───────────── */
+  .board-sheets{
+    position:relative;z-index:20;flex:0 0 auto;display:flex;align-items:stretch;
+    background:var(--paper);border-bottom:1px solid var(--line-2);
+  }
+  .bsheet-scroll{
+    flex:1 1 auto;min-width:0;display:flex;align-items:stretch;
+    overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  .bsheet-scroll::-webkit-scrollbar{display:none}
+  .bsheet{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    min-height:36px;padding:0 11px 0 12px;margin:0;
+    border:0;border-right:1px solid var(--line);
+    background:none;color:var(--ink-2);
+    font-size:11.5px;letter-spacing:.02em;white-space:nowrap;
+    transition:background .16s var(--ease),color .16s var(--ease);
+  }
+  .bsheet:hover{background:rgba(var(--ink-rgb),.06);color:var(--ink)}
+  .bsheet:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+  .bsheet-no{
+    font-style:normal;font-family:var(--font-cond);font-size:8.5px;
+    letter-spacing:.16em;color:var(--ink-4);
+  }
+  .bsheet-name{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+  .bsheet-n{
+    font-style:normal;font-family:var(--font-mono);font-size:8.5px;
+    letter-spacing:.02em;color:var(--ink-3);
+    min-width:16px;padding:1px 3px;text-align:center;
+    border:1px solid var(--line-2);line-height:1.2;
+  }
+  .bsheet-n.is-zero{opacity:.45}
+  .bsheet.is-on{background:var(--ink);color:var(--paper)}
+  .bsheet.is-on:hover{background:var(--ink);color:var(--paper)}
+  .bsheet.is-on .bsheet-no{color:color-mix(in srgb,var(--paper) 58%,transparent)}
+  .bsheet.is-on .bsheet-n{color:var(--paper);border-color:color-mix(in srgb,var(--paper) 42%,transparent)}
+  .bsheet.is-on .bsheet-n.is-zero{opacity:.5}
+  .bsheet.is-editing{padding-right:7px}
+  .bsheet-input{
+    width:9.5em;height:25px;padding:0 6px;margin:0;
+    border:1px solid var(--accent);border-radius:0;outline:none;
+    background:var(--card);color:var(--ink);
+    font:inherit;font-size:11.5px;letter-spacing:.02em;
+  }
+  .bsheet.is-on .bsheet-input{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .bsheet-acts{
+    flex:0 0 auto;display:flex;align-items:stretch;
+    border-left:1px solid var(--line);background:var(--paper);
+  }
+  .bsheet-act{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:0 12px;margin:0;border:0;background:none;
+    color:var(--ink-2);font-size:11px;letter-spacing:.04em;white-space:nowrap;
+    transition:background .16s var(--ease),color .16s var(--ease);
+  }
+  .bsheet-act + .bsheet-act{border-left:1px solid var(--line)}
+  .bsheet-act .ico{width:11px;height:11px}
+  #bNewBoard{color:var(--ink)}
+  .bsheet-act:hover,.bsheet-act[aria-expanded="true"]{background:rgba(var(--ink-rgb),.07);color:var(--ink)}
+  .bsheet-menu{
+    position:absolute;right:10px;top:calc(100% + 6px);z-index:90;
+    min-width:190px;padding:4px 0;
+    background:var(--card);border:1px solid var(--ink);
+    box-shadow:5px 5px 0 var(--accent-wash);
+  }
+  .bsheet-menu[hidden]{display:none!important}
+  .bsheet-menu button{
+    display:flex;align-items:center;gap:9px;width:100%;
+    min-height:34px;padding:0 12px;margin:0;border:0;background:none;
+    color:var(--ink-2);font-size:11.5px;text-align:left;letter-spacing:.02em;
+    transition:background .12s var(--ease),color .12s var(--ease);
+  }
+  .bsheet-menu button .ico{width:11px;height:11px;flex:0 0 auto;color:var(--ink-3)}
+  .bsheet-menu button:hover{background:var(--ink);color:var(--paper)}
+  .bsheet-menu button:hover .ico{color:var(--paper)}
+  .bsheet-menu button.is-danger{color:var(--accent)}
+  .bsheet-menu button.is-danger .ico{color:var(--accent)}
+  .bsheet-menu button.is-danger:hover{background:var(--accent);color:var(--on-accent)}
+  .bsheet-menu button.is-danger:hover .ico{color:var(--on-accent)}
+  .bsheet-menu button[disabled]{opacity:.36;pointer-events:none}
+  .bsheet-menu .bs-kbd{
+    margin-left:auto;font-family:var(--font-mono);font-size:8.5px;
+    letter-spacing:.06em;opacity:.65;
+  }
+  .bsheet-menu .bs-sep{height:1px;margin:4px 0;background:var(--line)}
 
   /* ── stack ───────────────────────────────── */
   .board-layer.is-stack .board-view{background:var(--paper)}
@@ -2399,9 +2592,16 @@
     .board-tools .btn span{display:none}
     .board-tools .btn{padding:0 7px}
     .board-count{display:none}
+    .bsheet-act span{display:none}
+    .bsheet-act{padding:0 12px}
   }
   @media (max-width:760px){
     .board-bar{flex-wrap:wrap;padding:7px 10px;gap:7px}
+    .board-pan-tip{display:none}
+    .bfab{width:52px;height:52px}
+    .bfab-panel{width:236px}
+    .bfab-item{min-height:48px;padding:6px 8px}
+    .bfab-grabhint{font-size:9px}
     .board-name small{display:none}
     .board-right{gap:5px}
     .board-status{font-size:8px;padding:0 10px;gap:8px}
@@ -2410,6 +2610,11 @@
     .board-dock{bottom:10px;gap:6px;padding:6px}
     .board-dock label span{display:none}
     .board-dock select{max-width:112px}
+    .bsheet{min-height:40px;padding:0 10px}
+    .bsheet-act{min-height:40px;padding:0 14px}
+    .bsheet-menu{right:6px}
+    .bsheet-menu button{min-height:40px}
+    .board-name strong{max-width:32vw}
   }
   @media (hover:none){
     .bcard-del{opacity:1}
@@ -2693,6 +2898,7 @@
   <symbol id="i-fit" viewBox="0 0 8 8"><path d="M0 0h3v1H0zM0 0h1v3H0zM5 0h3v1H5zM7 0h1v3H7zM0 7h3v1H0zM0 5h1v3H0zM5 7h3v1H5zM7 5h1v3H7z"/></symbol>
   <symbol id="i-back" viewBox="0 0 8 8"><path d="M2 0h1v1H2zM1 1h1v1H1zM0 2h1v4H0zM1 5h1v1H1zM2 6h1v1H2zM2 3h6v1H2z"/></symbol>
   <symbol id="i-minus" viewBox="0 0 8 8"><path d="M0 3h8v2H0z"/></symbol>
+  <symbol id="i-move" viewBox="0 0 8 8"><path d="M3 0h2v1H3zM3 1h1v1H3zM4 1h1v1H4zM3 2h2v1H3zM0 3h1v2H0zM1 3h1v1H1zM1 4h1v1H1zM2 3h4v2H2zM7 3h1v2H7zM6 3h1v1H6zM6 4h1v1H6zM3 6h2v1H3zM3 5h1v1H3zM4 5h1v1H4zM3 7h2v1H3z"/></symbol>
 </svg>
 
 <div class="page">
@@ -2926,35 +3132,39 @@
   <div class="board-bar">
     <div class="board-brand">
       <span class="board-mark" aria-hidden="true">板</span>
-      <span class="board-name"><strong>线索板</strong><small>CLUE BOARD <i>/ 02</i></small></span>
+      <span class="board-name"><strong id="bBoardName">线索板</strong><small>CLUE BOARD <i>/ 02</i></small></span>
     </div>
-    <div class="board-tools" role="toolbar" aria-label="线索板工具">
-      <button class="btn" id="bNoteBtn" type="button" title="新建便签（N）">
-        <svg class="ico" aria-hidden="true"><use href="#i-note"/></svg><span>便签</span>
-      </button>
-      <button class="btn" id="bPhotoBtn" type="button" title="上传照片">
-        <svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg><span>照片</span>
-      </button>
-      <button class="btn" id="bLinkBtn" type="button" aria-pressed="false" title="连线模式">
-        <svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span>连线</span>
-      </button>
-      <button class="btn" id="bStackBtn" type="button" aria-pressed="false" title="堆叠模式">
-        <svg class="ico" aria-hidden="true"><use href="#i-stack"/></svg><span>堆叠</span>
-      </button>
-    </div>
+    <span class="board-pan-tip" aria-hidden="true">
+      <svg class="ico" aria-hidden="true"><use href="#i-move"/></svg>按住空白处拖动页面
+    </span>
     <div class="board-right">
       <span class="board-count" id="bCount"></span>
       <div class="bzoom">
-        <button id="bZoomOut" type="button" aria-label="缩小"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button id="bZoomOut" type="button" aria-label="缩小" title="缩小"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
         <span class="bzoom-val" id="bZoomVal" aria-label="缩放比例"></span>
-        <button id="bZoomIn" type="button" aria-label="放大"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button id="bZoomIn" type="button" aria-label="放大" title="放大"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
       </div>
-      <button class="btn" id="bFitBtn" type="button" title="缩放到全部内容">
-        <svg class="ico" aria-hidden="true"><use href="#i-fit"/></svg><span>适配</span>
-      </button>
       <button class="btn" id="bCloseBtn" type="button">
         <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span>返回档案</span>
       </button>
+    </div>
+  </div>
+
+  <div class="board-sheets" id="bSheets">
+    <div class="bsheet-scroll" id="bSheetScroll" role="tablist" aria-label="线索板列表"></div>
+    <div class="bsheet-acts">
+      <button class="bsheet-act" id="bNewBoard" type="button" title="新建线索板">
+        <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>新建</span>
+      </button>
+      <button class="bsheet-act" id="bSheetMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="bSheetMenu" title="管理当前线索板">
+        <svg class="ico" aria-hidden="true"><use href="#i-stack"/></svg><span>管理</span>
+      </button>
+    </div>
+    <div class="bsheet-menu" id="bSheetMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-sheet-act="rename"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>重命名<span class="bs-kbd">F2</span></button>
+      <button type="button" role="menuitem" data-sheet-act="dup"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg>复制一份</button>
+      <div class="bs-sep" role="separator"></div>
+      <button type="button" role="menuitem" class="is-danger" data-sheet-act="del"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>删除这块板</button>
     </div>
   </div>
 
@@ -2975,6 +3185,7 @@
           <button class="btn btn-primary" id="bEmptyNote" type="button">写第一条便签</button>
           <button class="btn btn-outline" id="bEmptyDemo" type="button">放三张示例</button>
         </div>
+        <p class="bempty-tip">每块线索板有自己的卡片、连线和缩放。按住空白处拖动页面；画布上的「＋ 工具」按住能拖到顺手的位置，点开每个按钮都写着它是做什么的。</p>
         <div class="bempty-meta"><span>画布 2600 × 1800</span><span>LOCAL ONLY</span></div>
       </div>
     </div>
@@ -2988,6 +3199,47 @@
       <button class="dk-btn" id="bDupBtn" type="button">复制</button>
       <button class="dk-btn dk-btn--danger" id="bDelBtn" type="button">
         <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>删除
+      </button>
+    </div>
+
+    <div class="bfab" id="bFab">
+      <div class="bfab-panel" id="bFabPanel" role="menu" aria-label="线索板工具" aria-hidden="true" inert>
+        <div class="bfab-head">
+          <span class="bfab-k">TOOLS <i>/</i> 工具</span>
+          <span class="bfab-grabhint">按住方块可拖走</span>
+        </div>
+        <div class="bfab-list">
+          <button class="bfab-item" id="bNoteBtn" type="button" role="menuitem">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-note"/></svg></span>
+            <span class="bfab-tx"><b>写便签</b><small>新建一张空白便签写在画布上</small></span>
+            <kbd class="bfab-kbd">N</kbd>
+          </button>
+          <button class="bfab-item" id="bPhotoBtn" type="button" role="menuitem">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-photo"/></svg></span>
+            <span class="bfab-tx"><b>贴照片</b><small>选一张图片贴到当前线索板</small></span>
+          </button>
+          <button class="bfab-item" id="bLinkBtn" type="button" role="menuitem" aria-pressed="false">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-link"/></svg></span>
+            <span class="bfab-tx"><b>拉连线</b><small>依次点两张卡片，把它们连起来</small></span>
+          </button>
+          <button class="bfab-item" id="bStackBtn" type="button" role="menuitem" aria-pressed="false">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-stack"/></svg></span>
+            <span class="bfab-tx"><b>堆叠翻看</b><small>把卡片摊成一叠，悬停翻开</small></span>
+          </button>
+          <button class="bfab-item" id="bNewPageBtn" type="button" role="menuitem">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-board"/></svg></span>
+            <span class="bfab-tx"><b>新建一页</b><small>另起一块空白线索板（增加页面）</small></span>
+          </button>
+          <button class="bfab-item" id="bFitBtn" type="button" role="menuitem">
+            <span class="bfab-ic" aria-hidden="true"><svg class="ico"><use href="#i-fit"/></svg></span>
+            <span class="bfab-tx"><b>看全部</b><small>缩放到一屏，看到所有卡片</small></span>
+          </button>
+        </div>
+      </div>
+      <button class="bfab-btn" id="bFabBtn" type="button" aria-expanded="false" aria-controls="bFabPanel" aria-label="线索板工具：写便签、贴照片、连线、新建一页；按住可拖到任意位置" title="点开工具 · 按住拖动换位置">
+        <span class="bfab-grip" aria-hidden="true"></span>
+        <svg class="ico bfab-plus" aria-hidden="true"><use href="#i-plus"/></svg>
+        <span class="bfab-cap" id="bFabCap">工具</span>
       </button>
     </div>
   </div>
@@ -4217,12 +4469,21 @@
   /* ── export / import ──────────────────────── */
 
   function exportBackup() {
+    const boardCount = bStore.boards.length;
+    const cardCount = bStore.boards.reduce((n, b) => n + b.cards.length, 0);
     const payload = {
       app: '今天我们要做什么？',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       projects,
-      board: { seq: bData.seq, zoom: bData.zoom, cards: bData.cards, links: bData.links }
+      boards: {
+        v: 2,
+        activeId: bStore.activeId,
+        boards: bStore.boards.map(b => ({
+          id: b.id, name: b.name, seq: b.seq, zoom: b.zoom,
+          cards: b.cards, links: b.links
+        }))
+      }
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -4233,8 +4494,8 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1200);
-    toast(bData.cards.length
-      ? `已导出 ${projects.length} 个项目 + ${bData.cards.length} 张线索卡`
+    toast(cardCount
+      ? `已导出 ${projects.length} 个项目 + ${boardCount} 块线索板（${cardCount} 张卡片）`
       : `已导出 ${projects.length} 个项目`);
   }
 
@@ -4248,11 +4509,16 @@
         if (!list) throw new Error('missing projects');
         const imported = list.map(item => normalizeProject(item, false)).filter(Boolean);
         if (!imported.length) throw new Error('empty');
-        const inBoard = data && data.board && Array.isArray(data.board.cards) ? data.board.cards.length : 0;
+        const inStore = data && data.boards && Array.isArray(data.boards.boards) ? data.boards : null;
+        const inLegacy = !inStore && data && data.board && Array.isArray(data.board.cards) ? data.board : null;
+        const inSheets = inStore ? inStore.boards.length : (inLegacy ? 1 : 0);
+        const inBoard = inStore
+          ? inStore.boards.reduce((n, b) => n + (b && Array.isArray(b.cards) ? b.cards.length : 0), 0)
+          : (inLegacy ? inLegacy.cards.length : 0);
         askConfirm({
           title: '导入这份备份？',
           message: `将导入 ${imported.length} 个项目，并覆盖当前 ${projects.length} 个项目的全部内容。`
-            + (inBoard ? `同时恢复 ${inBoard} 张线索板卡片。` : '')
+            + (inSheets ? `同时恢复 ${inSheets} 块线索板（${inBoard} 张卡片）。` : '')
             + '这个操作不能撤销，建议先导出一份当前数据。',
           confirmText: '覆盖并导入',
           onConfirm: () => {
@@ -4264,11 +4530,12 @@
             query = '';
             searchInput.value = '';
             setSort('updated', { silent: true });
-            if (data && data.board) bReplace(data.board);
+            if (inStore) bReplaceStore(inStore);
+            else if (inLegacy) bReplaceStore({ v: 2, activeId: '', boards: [{ ...inLegacy, name: '线索板' }] });
             closeDrawer();
             persist();
             render();
-            toast(inBoard ? `已导入 ${imported.length} 个项目 + ${inBoard} 张线索卡` : `已导入 ${imported.length} 个项目`);
+            toast(inSheets ? `已导入 ${imported.length} 个项目 + ${inSheets} 块线索板` : `已导入 ${imported.length} 个项目`);
           }
         });
       } catch (err) {
@@ -6339,7 +6606,9 @@
      stack you can deal the cards out of.
      own storage key, own canvas, same tokens.
      ═══════════════════════════════════════════ */
-  const BOARD_KEY = 'project-ledger-board-v1';
+  const BOARDS_KEY = 'project-ledger-boards-v2';
+  const BOARD_KEY = 'project-ledger-board-v1';   /* v1：只有一块板，只读，用作迁移来源 */
+  const BOARD_MAX = 24;
   const BW = 2600, BH = 1800;
   const bLayer = $('#boardLayer');
   const bView = $('#bView');
@@ -6351,15 +6620,31 @@
   const bSr = $('#bSr');
   const bEmpty = $('#bEmpty');
   const bPid = $('#bPid');
+  const bSheetScroll = $('#bSheetScroll');
+  const bSheetMore = $('#bSheetMore');
+  const bSheetMenu = $('#bSheetMenu');
+  const bBoardName = $('#bBoardName');
+  const bFab = $('#bFab'), bFabBtn = $('#bFabBtn'), bFabPanel = $('#bFabPanel'), bFabCap = $('#bFabCap');
 
-  let bData = { v: 1, seq: 0, zoom: 1, cards: [], links: [] };
+  /* bStore 是整个多板档案；bData 永远指向当前那块板，老代码只认 bData */
+  let bStore = { v: 2, activeId: '', boards: [] };
+  let bData = { id: '', name: '线索板', seq: 0, zoom: 1, cards: [], links: [], sx: 0, sy: 0 };
   let bOpen = false, bSel = null, bSelLink = null;
-  let bLinkFrom = null, bLinkMode = false, bStack = false;
-  let bPageY = 0, bQuotaWarned = false, bSaveTimer = 0, bLinkRaf = 0, bMoveTimer = 0;
+  let bLinkFrom = null, bLinkMode = false, bStack = false, bRenaming = null;
+  let bPageY = 0, bQuotaWarned = false, bSaveTimer = 0, bLinkRaf = 0, bMoveTimer = 0, bScrollTimer = 0;
+  let bFabOpen = false, bFabPos = null, bFabSkipClick = false, bPanSuppress = false;
   const bNodes = new Map();
   const bHist = [];
+  const FAB_KEY = 'project-ledger-fab-v1';
+  const FAB_PAD = 10;
 
   const bId = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const bBoardId = () => 'bk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const bNow = () => new Date().toISOString();
+  const bCleanName = (v, fallback) => {
+    const t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 24);
+    return t || fallback || '';
+  };
   const bNum = (n, min, max) => Math.min(max, Math.max(min, Number(n) || 0));
   const bTyping = () => {
     const a = document.activeElement;
@@ -6367,9 +6652,16 @@
   };
 
   /* ── data ─────────────────────────────────── */
-  function bNormalize(raw) {
-    const out = { v: 1, seq: 0, zoom: 1, cards: [], links: [] };
-    if (!raw || typeof raw !== 'object') return out;
+  function bNormalizeBoard(raw, fallbackName) {
+    const out = { id: '', name: '', seq: 0, zoom: 1, cards: [], links: [], sx: 0, sy: 0, createdAt: '', updatedAt: '' };
+    if (!raw || typeof raw !== 'object') {
+      out.id = bBoardId();
+      out.name = fallbackName || '线索板';
+      out.createdAt = out.updatedAt = bNow();
+      return out;
+    }
+    out.id = typeof raw.id === 'string' && raw.id ? raw.id : bBoardId();
+    out.name = bCleanName(raw.name, fallbackName || '线索板');
     const seen = new Set();
     (Array.isArray(raw.cards) ? raw.cards : []).forEach(c => {
       if (!c || typeof c.id !== 'string' || seen.has(c.id)) return;
@@ -6397,27 +6689,90 @@
     });
     out.seq = Math.max(Number(raw.seq) || 0, ...out.cards.map(c => c.no || 0));
     out.zoom = bNum(raw.zoom, .6, 1.7) || 1;
+    out.sx = Math.round(bNum(raw.sx, 0, BW * 2));
+    out.sy = Math.round(bNum(raw.sy, 0, BH * 2));
+    const now = bNow();
+    out.createdAt = validTime(raw.createdAt) ? raw.createdAt : now;
+    out.updatedAt = validTime(raw.updatedAt) ? raw.updatedAt : out.createdAt;
     return out;
   }
 
-  function bReplace(raw) {
-    bData = bNormalize(raw);
+  function bNormalizeStore(raw) {
+    const out = { v: 2, activeId: '', boards: [] };
+    const list = raw && Array.isArray(raw.boards) ? raw.boards : [];
+    const seen = new Set();
+    list.slice(0, BOARD_MAX).forEach((item, i) => {
+      const b = bNormalizeBoard(item, `线索板 ${pad2(i + 1)}`);
+      if (seen.has(b.id)) b.id = bBoardId();
+      seen.add(b.id);
+      out.boards.push(b);
+    });
+    if (!out.boards.length) out.boards.push(bNormalizeBoard(null, '线索板'));
+    const want = raw && typeof raw.activeId === 'string' ? raw.activeId : '';
+    out.activeId = out.boards.some(b => b.id === want) ? want : out.boards[0].id;
+    return out;
+  }
+
+  function bSetActive(id) {
+    const board = bStore.boards.find(b => b.id === id) || bStore.boards[0];
+    bStore.activeId = board.id;
+    bData = board;
+  }
+
+  function bRestoreView() {
+    bView.scrollLeft = bData.sx || 0;
+    bView.scrollTop = bData.sy || 0;
+  }
+
+  /* 导入备份：整份替换所有线索板 */
+  function bReplaceStore(raw) {
+    if (bStack) bSetStack(false);
+    if (bLinkMode) bSetLinkMode(false);
+    bRenaming = null;
+    closeSheetMenu();
+    bFabOpenMenu(false);
+    bStore = bNormalizeStore(raw);
+    bSetActive(bStore.activeId);
     bSel = null; bSelLink = null; bLinkFrom = null;
+    bHist.length = 0;
     bNodes.forEach(el => el.remove());
     bNodes.clear();
-    if (bOpen) { bRender(); bApplyZoom(bData.zoom, true); bSave(true); }
+    updateBrand();
+    renderSheets();
+    if (bOpen) {
+      bStage.style.zoom = bData.zoom;
+      bRender();
+      bRestoreView();
+    }
+    bSave(true);
   }
 
   function bLoad() {
     let raw = null;
-    try { raw = JSON.parse(localStorage.getItem(BOARD_KEY) || 'null'); } catch (err) { raw = null; }
-    bData = bNormalize(raw);
+    try { raw = JSON.parse(localStorage.getItem(BOARDS_KEY) || 'null'); } catch (err) { raw = null; }
+    if (raw && Array.isArray(raw.boards) && raw.boards.length) {
+      bStore = bNormalizeStore(raw);
+      bSetActive(bStore.activeId);
+      return;
+    }
+    /* v1 只有一块板：整块搬进多板结构；旧键原样留着当退路 */
+    let legacy = null;
+    try { legacy = JSON.parse(localStorage.getItem(BOARD_KEY) || 'null'); } catch (err) { legacy = null; }
+    const first = bNormalizeBoard(legacy, '线索板');
+    bStore = { v: 2, activeId: first.id, boards: [first] };
+    bData = first;
+    bSave(true);
   }
 
   function bSave(now) {
     clearTimeout(bSaveTimer);
     const write = () => {
-      try { localStorage.setItem(BOARD_KEY, JSON.stringify(bData)); }
+      if (bOpen) {
+        bData.sx = Math.max(0, Math.round(bView.scrollLeft));
+        bData.sy = Math.max(0, Math.round(bView.scrollTop));
+      }
+      bData.updatedAt = bNow();
+      try { localStorage.setItem(BOARDS_KEY, JSON.stringify(bStore)); }
       catch (err) {
         if (!bQuotaWarned) {
           bQuotaWarned = true;
@@ -6644,6 +6999,7 @@
     $('#bZoomVal').setAttribute('aria-label', Math.round(bZoom() * 100) + '%');
     bEmpty.hidden = bData.cards.length > 0;
     bSyncDock();
+    bSyncSheets();
     bHintFor();
   }
 
@@ -6680,7 +7036,7 @@
     } else if (bSel) {
       text = '拖动顶部条移动 · 右下角缩放 · 方向键微调 · <b>Del</b> 删除';
     } else {
-      text = '拖动顶部条移动 · 右下角缩放 · <b>Ctrl</b>+滚轮缩放 · <b>N</b> 新建便签';
+      text = '按住空白处拖动页面 · 点「＋ 工具」放便签、贴照片、连线 · <b>N</b> 新建便签';
     }
     bHint.innerHTML = text;
   }
@@ -6778,6 +7134,7 @@
     bNodes.forEach(el => el.classList.remove('is-pick'));
     if (on && bStack) bSetStack(false);
     bHintFor();
+    bFabSync();
     if (on) toast('点两张卡片，建立一条线');
   }
 
@@ -6843,6 +7200,7 @@
       });
     }
     bHintFor();
+    bFabSync();
   }
 
   function bLayoutStack() {
@@ -7037,16 +7395,391 @@
     toast('已复制一张');
   }
 
+  /* ── sheets: 多块线索板 ───────────────────── */
+  function updateBrand() {
+    if (bBoardName) bBoardName.textContent = bData ? bData.name : '线索板';
+    if (bData) bLayer.setAttribute('aria-label', `线索板 · ${bData.name}`);
+  }
+
+  function renderSheets() {
+    if (!bSheetScroll) return;
+    bSheetScroll.innerHTML = bStore.boards.map((b, i) => {
+      const on = b.id === bStore.activeId;
+      return `<button class="bsheet${on ? ' is-on' : ''}" type="button" role="tab" aria-selected="${on}"`
+        + ` data-board="${esc(b.id)}" title="${esc(b.name)} · 双击重命名">`
+        + `<i class="bsheet-no">${pad2(i + 1)}</i>`
+        + `<span class="bsheet-name">${esc(b.name)}</span>`
+        + `<em class="bsheet-n${b.cards.length ? '' : ' is-zero'}">${b.cards.length}</em>`
+        + `</button>`;
+    }).join('');
+    bScrollActiveSheet();
+  }
+
+  function bSyncSheets() {
+    if (!bSheetScroll) return;
+    $$('.bsheet[data-board]', bSheetScroll).forEach(tab => {
+      const b = bStore.boards.find(x => x.id === tab.dataset.board);
+      const em = tab.querySelector('.bsheet-n');
+      if (!b || !em) return;
+      em.textContent = String(b.cards.length);
+      em.classList.toggle('is-zero', !b.cards.length);
+    });
+  }
+
+  function bScrollActiveSheet() {
+    const tab = bSheetScroll.querySelector('.bsheet.is-on');
+    if (!tab) return;
+    const sr = bSheetScroll.getBoundingClientRect();
+    const tr = tab.getBoundingClientRect();
+    if (tr.left < sr.left) bSheetScroll.scrollLeft -= (sr.left - tr.left) + 10;
+    else if (tr.right > sr.right) bSheetScroll.scrollLeft += (tr.right - sr.right) + 10;
+  }
+
+  function bActivate(id, opts = {}) {
+    const next = bStore.boards.find(b => b.id === id);
+    if (!next) return false;
+    if (next.id === bStore.activeId && !opts.force) return true;
+    if (bOpen && bStore.activeId && bStore.activeId !== id) {
+      bData.sx = Math.max(0, Math.round(bView.scrollLeft));
+      bData.sy = Math.max(0, Math.round(bView.scrollTop));
+    }
+    if (bStack) bSetStack(false);
+    if (bLinkMode) bSetLinkMode(false);
+    closeSheetMenu();
+    bFabOpenMenu(false);
+    bRenaming = null;
+    bSetActive(id);
+    bSel = null; bSelLink = null; bLinkFrom = null;
+    bHist.length = 0;
+    bNodes.forEach(el => el.remove());
+    bNodes.clear();
+    updateBrand();
+    renderSheets();
+    if (bOpen) {
+      bStage.style.zoom = bData.zoom;
+      bRender();
+      bRestoreView();
+    }
+    bSave(true);
+    bSr.textContent = `已切到线索板「${bData.name}」，${bData.cards.length} 张卡片`;
+    if (!opts.silent) toast(`已切到「${bData.name}」`);
+    return true;
+  }
+
+  function bNextBoard(step) {
+    if (bStore.boards.length < 2) return;
+    const i = bStore.boards.findIndex(b => b.id === bStore.activeId);
+    const next = bStore.boards[(i + step + bStore.boards.length) % bStore.boards.length];
+    if (next && next.id !== bStore.activeId) bActivate(next.id);
+  }
+
+  function bCreateBoard() {
+    if (bStore.boards.length >= BOARD_MAX) { toast(`最多 ${BOARD_MAX} 块线索板`); return null; }
+    if (bOpen) {
+      bData.sx = Math.max(0, Math.round(bView.scrollLeft));
+      bData.sy = Math.max(0, Math.round(bView.scrollTop));
+    }
+    if (bStack) bSetStack(false);
+    if (bLinkMode) bSetLinkMode(false);
+    closeSheetMenu();
+    bFabOpenMenu(false);
+    bRenaming = null;
+    const used = new Set(bStore.boards.map(b => b.name));
+    let n = bStore.boards.length + 1;
+    while (used.has(`线索板 ${pad2(n)}`)) n += 1;
+    const now = bNow();
+    const board = {
+      id: bBoardId(), name: `线索板 ${pad2(n)}`, seq: 0, zoom: 1,
+      cards: [], links: [], sx: 0, sy: 0, createdAt: now, updatedAt: now
+    };
+    bStore.boards.push(board);
+    bStore.activeId = board.id;
+    bData = board;
+    bSel = null; bSelLink = null; bLinkFrom = null;
+    bHist.length = 0;
+    bNodes.forEach(el => el.remove());
+    bNodes.clear();
+    updateBrand();
+    renderSheets();
+    if (bOpen) {
+      bStage.style.zoom = 1;
+      bView.scrollLeft = 0; bView.scrollTop = 0;
+      bRender();
+    }
+    bSave(true);
+    bSr.textContent = '已新建线索板，可以直接改名';
+    startRename(board.id);
+    return board;
+  }
+
+  function bCopyName(srcName) {
+    const used = new Set(bStore.boards.map(b => b.name));
+    const fit = (tail) => srcName.slice(0, Math.max(1, 24 - tail.length)).trim() + tail;
+    let name = fit(' 副本'), k = 2;
+    while (used.has(name) && k < 100) { name = fit(` 副本 ${k}`); k += 1; }
+    return name;
+  }
+
+  function bDuplicateBoard(id) {
+    const src = bStore.boards.find(b => b.id === id);
+    if (!src) return null;
+    if (bStore.boards.length >= BOARD_MAX) { toast(`最多 ${BOARD_MAX} 块线索板`); return null; }
+    if (bOpen) {
+      bData.sx = Math.max(0, Math.round(bView.scrollLeft));
+      bData.sy = Math.max(0, Math.round(bView.scrollTop));
+    }
+    closeSheetMenu();
+    bRenaming = null;
+    bSave(true);
+    const map = new Map();
+    const cards = src.cards.map(c => {
+      const nid = bId();
+      map.set(c.id, nid);
+      return { ...c, id: nid, free: false };
+    });
+    const links = src.links
+      .filter(l => map.has(l.a) && map.has(l.b))
+      .map(l => ({ id: bId(), a: map.get(l.a), b: map.get(l.b) }));
+    const now = bNow();
+    const copy = {
+      id: bBoardId(), name: bCopyName(src.name), seq: src.seq, zoom: src.zoom,
+      cards, links, sx: 0, sy: 0, createdAt: now, updatedAt: now
+    };
+    bStore.boards.splice(bStore.boards.indexOf(src) + 1, 0, copy);
+    bActivate(copy.id, { silent: true, force: true });
+    bSave(true);
+    const hasPhoto = cards.some(c => c.kind === 'photo');
+    toast(hasPhoto ? `已复制为「${copy.name}」，照片会多占一份空间` : `已复制为「${copy.name}」`);
+    bSr.textContent = `已复制为「${copy.name}」`;
+    return copy;
+  }
+
+  function bDeleteBoard(id) {
+    const board = bStore.boards.find(b => b.id === id);
+    if (!board) return;
+    closeSheetMenu();
+    if (bStore.boards.length <= 1) { toast('至少保留一块线索板'); return; }
+    const n = board.cards.length;
+    askConfirm({
+      title: `删除线索板「${board.name}」？`,
+      message: (n ? `这块板上的 ${n} 张卡片、连线和照片会一起删除，不能撤销。` : '这块板是空的，删除后不能撤销。')
+        + `其余 ${bStore.boards.length - 1} 块线索板不受影响。`,
+      confirmText: '删除线索板',
+      onConfirm: () => {
+        const at = bStore.boards.indexOf(board);
+        if (at < 0) return;
+        bStore.boards.splice(at, 1);
+        if (bStore.activeId === id) {
+          const next = bStore.boards[Math.min(at, bStore.boards.length - 1)];
+          bActivate(next.id, { silent: true, force: true });
+        } else {
+          renderSheets();
+        }
+        bSave(true);
+        toast('线索板已删除');
+      }
+    });
+  }
+
+  function startRename(id) {
+    const board = bStore.boards.find(b => b.id === id);
+    const tab = bSheetScroll && bSheetScroll.querySelector(`.bsheet[data-board="${id}"]`);
+    if (!board || !tab || bRenaming) return;
+    const nameEl = tab.querySelector('.bsheet-name');
+    if (!nameEl) return;
+    bRenaming = id;
+    tab.classList.add('is-editing');
+    const input = document.createElement('input');
+    input.className = 'bsheet-input';
+    input.type = 'text';
+    input.value = board.name;
+    input.maxLength = 24;
+    input.setAttribute('aria-label', '线索板名称');
+    nameEl.replaceWith(input);
+    const sr = bSheetScroll.getBoundingClientRect();
+    const tr = tab.getBoundingClientRect();
+    if (tr.right > sr.right) bSheetScroll.scrollLeft += (tr.right - sr.right) + 12;
+    input.focus({ preventScroll: true });
+    input.select();
+    const finish = (keep, refocus) => {
+      if (bRenaming !== id) return;
+      bRenaming = null;
+      const val = bCleanName(input.value, '');
+      if (keep && val && val !== board.name) {
+        board.name = val;
+        board.updatedAt = bNow();
+        bSave(true);
+        if (board.id === bStore.activeId) updateBrand();
+        bSr.textContent = `线索板已改名为「${val}」`;
+        toast(`已改名为「${val}」`);
+      } else if (keep && !val) {
+        toast('名字不能为空，已保留原名');
+      }
+      tab.classList.remove('is-editing');
+      const span = document.createElement('span');
+      span.className = 'bsheet-name';
+      span.textContent = board.name;
+      if (input.parentNode === tab) input.replaceWith(span);
+      tab.title = `${board.name} · 双击重命名`;
+      if (refocus) tab.focus({ preventScroll: true });
+    };
+    input.addEventListener('pointerdown', e => e.stopPropagation());
+    input.addEventListener('dblclick', e => e.stopPropagation());
+    input.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); finish(true, true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false, true); }
+    });
+    input.addEventListener('blur', () => finish(true, false));
+  }
+
+  function closeSheetMenu() {
+    if (!bSheetMenu || bSheetMenu.hidden) return;
+    bSheetMenu.hidden = true;
+    bSheetMore.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleSheetMenu() {
+    if (!bSheetMenu.hidden) { closeSheetMenu(); return; }
+    /* 手机上 toast 就悬在标签条下方，会盖住菜单第一项：开菜单前先收掉 */
+    toastEl.classList.remove('show');
+    clearTimeout(toastTimer);
+    const del = bSheetMenu.querySelector('[data-sheet-act="del"]');
+    if (del) del.disabled = bStore.boards.length <= 1;
+    bSheetMenu.hidden = false;
+    bSheetMore.setAttribute('aria-expanded', 'true');
+    const first = bSheetMenu.querySelector('button:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  /* ── floating tool dock ───────────────────── */
+  function bFabLoad() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAB_KEY) || 'null');
+      if (raw && Number.isFinite(raw.x) && Number.isFinite(raw.y)) bFabPos = { x: raw.x, y: raw.y };
+    } catch (err) { bFabPos = null; }
+  }
+
+  function bFabBounds() {
+    const host = bFab.parentElement;
+    const w = bFab.offsetWidth || 56, h = bFab.offsetHeight || 56;
+    return {
+      w, h,
+      maxX: Math.max(FAB_PAD, host.clientWidth - w - FAB_PAD),
+      maxY: Math.max(FAB_PAD, host.clientHeight - h - FAB_PAD)
+    };
+  }
+
+  /* keep the dock inside the board; first run parks it bottom-right */
+  function bFabPlace() {
+    if (!bFab || !bOpen) return;
+    const host = bFab.parentElement;
+    if (!host.clientWidth || !host.clientHeight) return;
+    const b = bFabBounds();
+    const base = bFabPos || { x: b.maxX, y: b.maxY };
+    bFabPos = {
+      x: Math.round(Math.min(b.maxX, Math.max(FAB_PAD, base.x))),
+      y: Math.round(Math.min(b.maxY, Math.max(FAB_PAD, base.y)))
+    };
+    bFab.style.left = bFabPos.x + 'px';
+    bFab.style.top = bFabPos.y + 'px';
+  }
+
+  /* decide which way the panel unfolds so it never leaves the board */
+  function bFabFlip() {
+    const host = bFab.parentElement;
+    const hr = host.getBoundingClientRect(), r = bFab.getBoundingClientRect();
+    const pw = bFabPanel.offsetWidth || 248, ph = bFabPanel.offsetHeight || 320;
+    const below = (r.top - hr.top) < ph + 14;
+    const toRight = (r.right - hr.left) < pw + 14;   /* 左侧放不下 → 面板与方块左边对齐、向右展开 */
+    bFab.classList.toggle('is-below', below);
+    bFab.classList.toggle('is-right', toRight);
+  }
+
+  function bFabSync() {
+    if (!bFab) return;
+    const mode = !bFabOpen && (bLinkMode || bStack);
+    bFab.classList.toggle('is-mode', mode);
+    bFabCap.textContent = bFabOpen ? '收起' : bLinkMode ? '连线中' : bStack ? '堆叠中' : '工具';
+    bFabBtn.setAttribute('aria-label', bFabOpen
+      ? '收起线索板工具；按住可拖动位置'
+      : '线索板工具：写便签、贴照片、拉连线、新建一页；按住可拖到任意位置');
+  }
+
+  function bFabOpenMenu(open) {
+    if (!bFab || bFabOpen === open) return;
+    bFabOpen = open;
+    if (open) { closeSheetMenu(); bFabFlip(); }
+    bFab.classList.toggle('is-open', open);
+    bFabBtn.setAttribute('aria-expanded', String(open));
+    bFabPanel.inert = !open;
+    bFabPanel.setAttribute('aria-hidden', String(!open));
+    bFabSync();
+    if (open) {
+      const first = bFabPanel.querySelector('.bfab-item');
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
+  function bFabPress() {
+    bFabBtn.classList.remove('is-pop');
+    void bFabBtn.offsetWidth;
+    bFabBtn.classList.add('is-pop');
+  }
+
+  function bFabDragStart(e) {
+    if (!bOpen) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const b = bFabBounds();
+    const cur = bFabPos || { x: b.maxX, y: b.maxY };
+    const drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: cur.x, y0: cur.y, moved: false };
+    const move = ev => {
+      if (ev.pointerId !== drag.id) return;
+      const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        bFab.classList.add('is-drag');
+      }
+      bFabPos = {
+        x: Math.round(Math.min(b.maxX, Math.max(FAB_PAD, drag.x0 + dx))),
+        y: Math.round(Math.min(b.maxY, Math.max(FAB_PAD, drag.y0 + dy)))
+      };
+      bFab.style.left = bFabPos.x + 'px';
+      bFab.style.top = bFabPos.y + 'px';
+      if (bFabOpen) bFabFlip();
+    };
+    const end = ev => {
+      if (ev.pointerId !== drag.id) return;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      bFab.classList.remove('is-drag');
+      if (!drag.moved) return;
+      bFabSkipClick = true;
+      setTimeout(() => { bFabSkipClick = false; }, 90);
+      try { localStorage.setItem(FAB_KEY, JSON.stringify(bFabPos)); } catch (err) { /* private mode — position just won't stick */ }
+      bFabPress();
+      bSr.textContent = '工具按钮已挪到新的位置';
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  }
+
   /* ── open / close ─────────────────────────── */
   function bPositionLayer() {
     const mast = $('.masthead'), tick = $('.ticker');
     const top = (mast ? mast.getBoundingClientRect().bottom : 76) + (tick ? tick.offsetHeight : 0);
     const root = document.documentElement;
     root.style.setProperty('--board-top', Math.round(top) + 'px');
-    /* the bar wraps to two rows on narrow screens — measure it so the toast
-       lands under the bar instead of on top of the buttons */
-    const bar = $('.board-bar');
-    if (bar) root.style.setProperty('--board-bar-h', Math.round(bar.getBoundingClientRect().height) + 'px');
+    /* bar + 线索板标签条一起量，toast 才会落在它们下面，而不是压住标签 */
+    const bar = $('.board-bar'), sheets = $('#bSheets');
+    if (bar) {
+      const h = bar.getBoundingClientRect().height + (sheets ? sheets.getBoundingClientRect().height : 0);
+      root.style.setProperty('--board-bar-h', Math.round(h) + 'px');
+    }
   }
 
   function bOpenBoard() {
@@ -7057,25 +7790,45 @@
     closeDrawer();
     bLayer.hidden = false;
     bPositionLayer();
+    bFab.classList.remove('is-drag');
+    bFabPlace();
+    bFabSync();
     document.body.classList.add('board-open');
     bBtn.setAttribute('aria-expanded', 'true');
     bBtn.classList.add('is-on-soft');
     bFillProjects();
     bNodes.forEach(el => el.remove());
     bNodes.clear();
+    bSel = null; bSelLink = null; bLinkFrom = null;
+    bRenaming = null;
+    closeSheetMenu();
+    updateBrand();
+    renderSheets();
     bStage.style.zoom = bData.zoom;
     bRender();
-    bApplyZoom(bData.zoom, true);
+    bRestoreView();
     requestAnimationFrame(() => {
       const first = bStage.querySelector('.bcard');
-      (first || $('#bNoteBtn')).focus({ preventScroll: true });
+      (first || bFabBtn).focus({ preventScroll: true });
       bView.focus({ preventScroll: true });
+      bFabPlace();
+      if (bFabOpen) bFabFlip();
     });
   }
 
   function bCloseBoard() {
     if (!bOpen) return;
+    if (bRenaming) {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains('bsheet-input')) active.blur();
+      bRenaming = null;
+    }
+    bData.sx = Math.max(0, Math.round(bView.scrollLeft));
+    bData.sy = Math.max(0, Math.round(bView.scrollTop));
     bOpen = false;
+    closeSheetMenu();
+    bFabOpenMenu(false);
+    bFab.classList.remove('is-drag');
     if (bStack) bSetStack(false);
     if (bLinkMode) bSetLinkMode(false);
     bSel = null; bSelLink = null; bLinkFrom = null;
@@ -7097,7 +7850,29 @@
   /* ── wiring ───────────────────────────────── */
   bBtn.addEventListener('click', bOpenBoard);
   $('#bCloseBtn').addEventListener('click', bCloseBoard);
-  $('#bNoteBtn').addEventListener('click', () => bAddNote());
+  $('#bNewBoard').addEventListener('click', () => bCreateBoard());
+  bSheetScroll.addEventListener('click', e => {
+    const tab = e.target.closest('.bsheet[data-board]');
+    if (!tab || tab.classList.contains('is-editing')) return;
+    const id = tab.dataset.board;
+    if (id !== bStore.activeId) bActivate(id, e.detail >= 2 ? { silent: true } : {});
+    if (e.detail >= 2) startRename(id);
+  });
+  bSheetMore.addEventListener('click', e => { e.stopPropagation(); toggleSheetMenu(); });
+  bSheetMenu.addEventListener('click', e => {
+    const btn = e.target.closest('[data-sheet-act]');
+    if (!btn) return;
+    const act = btn.dataset.sheetAct;
+    closeSheetMenu();
+    if (act === 'rename') startRename(bStore.activeId);
+    else if (act === 'dup') bDuplicateBoard(bStore.activeId);
+    else if (act === 'del') bDeleteBoard(bStore.activeId);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!bSheetMenu.hidden && !e.target.closest('#bSheetMenu') && !e.target.closest('#bSheetMore')) closeSheetMenu();
+    if (bFabOpen && !e.target.closest('#bFab')) bFabOpenMenu(false);
+  });
+  $('#bNoteBtn').addEventListener('click', () => { bFabOpenMenu(false); bAddNote(); });
   $('#bEmptyNote').addEventListener('click', () => bAddNote());
   $('#bEmptyDemo').addEventListener('click', () => {
     const mid = bViewCenter();
@@ -7114,17 +7889,37 @@
     bFit();
     toast('放了三张示例，可以随手改');
   });
-  $('#bPhotoBtn').addEventListener('click', () => $('#bFile').click());
+  $('#bPhotoBtn').addEventListener('click', () => { bFabOpenMenu(false); $('#bFile').click(); });
   $('#bFile').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     bAddPhoto(f);
   });
-  $('#bLinkBtn').addEventListener('click', () => bSetLinkMode(!bLinkMode));
-  $('#bStackBtn').addEventListener('click', () => bSetStack(!bStack));
+  $('#bLinkBtn').addEventListener('click', () => { bFabOpenMenu(false); bSetLinkMode(!bLinkMode); });
+  $('#bStackBtn').addEventListener('click', () => { bFabOpenMenu(false); bSetStack(!bStack); });
+  $('#bNewPageBtn').addEventListener('click', () => { bFabOpenMenu(false); bCreateBoard(); });
   $('#bZoomIn').addEventListener('click', () => bApplyZoom(bZoom() + .1));
   $('#bZoomOut').addEventListener('click', () => bApplyZoom(bZoom() - .1));
-  $('#bFitBtn').addEventListener('click', bFit);
+  $('#bFitBtn').addEventListener('click', () => { bFabOpenMenu(false); bFit(); });
+
+  /* the floating dock: press = bounce, hold + move = park anywhere */
+  bFabBtn.addEventListener('click', e => {
+    if (bFabSkipClick) { e.preventDefault(); e.stopPropagation(); return; }
+    bFabPress();
+    bFabOpenMenu(!bFabOpen);
+  });
+  bFabBtn.addEventListener('pointerdown', bFabDragStart);
+  bFabBtn.addEventListener('animationend', () => bFabBtn.classList.remove('is-pop'));
+  bFabPanel.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = $$('.bfab-item', bFabPanel);
+    const at = items.indexOf(document.activeElement);
+    if (at < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const next = items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+    if (next) next.focus({ preventScroll: true });
+  });
   $('#bDupBtn').addEventListener('click', bDuplicate);
   $('#bDelBtn').addEventListener('click', () => {
     if (bSel) bRemoveCard(bSel);
@@ -7190,11 +7985,65 @@
     bPeek(el, !was);
   });
 
+  /* ── pan: hold the blank page with the mouse and drag it around ── */
+  bView.addEventListener('pointerdown', e => {
+    if (!bOpen || bStack) return;
+    if (e.pointerType === 'touch') return;      /* touch already scrolls natively */
+    const mid = e.button === 1;
+    if (e.button !== 0 && !mid) return;
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    /* anything that is its own control keeps its drag */
+    if (t.closest('.board-dock, .bempty, .bfab, button, a, input, select, textarea, [data-link], [data-unlink]')) return;
+    if (!mid && t.closest('.bcard')) return;
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY, l0 = bView.scrollLeft, t0 = bView.scrollTop;
+    let moved = false, raf = 0, nx = l0, ny = t0;
+    const apply = () => { raf = 0; bView.scrollLeft = nx; bView.scrollTop = ny; };
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) {
+        moved = true;
+        bView.classList.add('is-panning');
+        if (bFabOpen) bFabOpenMenu(false);
+      }
+      nx = l0 - dx; ny = t0 - dy;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (!moved) return;
+      apply();
+      bView.classList.remove('is-panning');
+      bPanSuppress = true;
+      setTimeout(() => { bPanSuppress = false; }, 70);
+      bSave();
+      bSr.textContent = '已按住画布拖动页面';
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+  bView.addEventListener('click', e => {
+    if (!bPanSuppress) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
   bView.addEventListener('wheel', e => {
     if (!(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     bApplyZoom(bZoom() + (e.deltaY > 0 ? -.08 : .08));
   }, { passive: false });
+  bView.addEventListener('scroll', () => {
+    if (!bOpen) return;
+    clearTimeout(bScrollTimer);
+    bScrollTimer = setTimeout(() => bSave(), 600);
+  }, { passive: true });
 
   document.addEventListener('keydown', e => {
     if (!bOpen) return;
@@ -7202,6 +8051,8 @@
     if (ae && ae.closest && ae.closest('#aiPanel')) return;
     if (e.key === 'Escape') {
       if (typeof palOpen !== 'undefined' && palOpen) return;
+      if (!bSheetMenu.hidden) { e.preventDefault(); closeSheetMenu(); bSheetMore.focus({ preventScroll: true }); return; }
+      if (bFabOpen) { e.preventDefault(); bFabOpenMenu(false); bFabBtn.focus({ preventScroll: true }); return; }
       e.preventDefault();
       if (bLinkMode) { bSetLinkMode(false); return; }
       if (bStack) { bSetStack(false); return; }
@@ -7211,6 +8062,12 @@
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); bUndo(); return; }
     if (bTyping()) return;
+    if (e.key === 'F2') { e.preventDefault(); startRename(bStore.activeId); return; }
+    if ((e.key === '[' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      bNextBoard(e.key === ']' ? 1 : -1);
+      return;
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (bSel) { e.preventDefault(); bRemoveCard(bSel); }
       else if (bSelLink) { e.preventDefault(); bRemoveLink(bSelLink); }
@@ -7238,11 +8095,16 @@
   window.addEventListener('resize', () => {
     if (!bOpen) return;
     bPositionLayer();
+    bFabPlace();
+    if (bFabOpen) bFabFlip();
     if (bStack) bLayoutStack();
     bQueueLinks();
   });
 
   bLoad();
+  bFabLoad();
+  updateBrand();
+  renderSheets();
   if (bData.cards.length) {
     $('#bStatCards').textContent = '';
   }

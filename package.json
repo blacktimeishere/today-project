@@ -1,7 +1,7 @@
 {
   "name": "project-ledger",
   "productName": "今天我们要做什么？",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "description": "今天我们要做什么？· 档案 + 线索板工作台",
   "main": "main.js",
   "author": "Project Ledger",
