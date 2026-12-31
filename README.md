@@ -16,6 +16,11 @@ Windows 端，数据落在自己的 `AppData`，换机器用导出 / 导入搬�
 - **备份**：导出 / 导入 JSON 备份（`version: 3`），导入兼容旧版单板备份。
 - 单文件、无后端、无网络请求；数据全部保存在本机 `localStorage`。
 
+## 下载
+
+- 安装包 / 便携版：<https://github.com/blacktimeishere/today-project/releases/latest>
+- 也可以通过发布页的夸克网盘下载：<https://blacktimeishere.pages.dev/apps/today>
+
 ## 技术栈
 
 Electron + 单文件网页。`main.js` 是窗口外壳，`index.html` 里内联了全部界面与逻辑，
